@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Memory Game</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f0f8ff;
+            padding: 20px;
+        }
+        
+        .game-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .card {
+            width: 120px;
+            height: 120px;
+            background-color: #2c3e50;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .card.flipped {
+            background-color: #3498db;
+        }
+        
+        .card.matched {
+            background-color: #27ae60;
+            cursor: default;
+        }
+        
+        .counter {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 20px;
+            color: #2c3e50;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        
+        .reset-btn {
+            display: block;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🚁 Drone Memory Game 🚁</h1>
+        
+        <div class="counter">
+            Clicks: <span id="clickCounter">0</span>
+        </div>
+        
+        <button class="btn btn-primary reset-btn" onclick="resetGame()">New Game</button>
+        
+        <div class="card-grid" id="cardGrid">
+            <!-- Cards will be added here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // === GLOBAL VARIABLES ===
+        // const = variable that cannot be changed (constant)
+        // This array holds all the drone emojis we want to use in the game
+        const droneEmojis = ['🚁', '🛸', '✈️', '🚀', '🛩️', '🪂'];
+        
+        // let = variable that can be changed (reassigned)
+        // This array will hold all cards (each emoji appears twice)
+        let cards = [];
+        
+        // This array temporarily stores the 2 cards that are currently flipped
+        let flippedCards = [];
+        
+        // This number counts how many times the player has clicked
+        let clickCount = 0;
+        
+        // This boolean (true/false) controls if the player can click cards
+        // We set it to false when checking a match to prevent clicking during the delay
+        let canClick = true;
+
+        // === FUNCTION: START THE GAME ===
+        // This function sets up a new game
+        function startGame() {
+            // Reset the cards array to empty
+            cards = [];
+            
+            // Loop through each drone emoji
+            // i is the counter that increases each time (0, 1, 2, 3, 4, 5)
+            for (let i = 0; i < droneEmojis.length; i++) {
+                // Add the emoji to the cards array
+                cards.push(droneEmojis[i]);
+                // Add it again to create a pair (memory game needs matching pairs!)
+                cards.push(droneEmojis[i]);
+            }
+            
+            // Draw all the cards on the screen
+            createCards();
+        }
+
+        // === FUNCTION: CREATE CARD ELEMENTS ===
+        // This function creates HTML elements for each card and adds them to the page
+        function createCards() {
+            // Get the container div where we want to put the cards
+            // document.getElementById finds an element by its id attribute
+            const grid = document.getElementById('cardGrid');
+            
+            // Clear any existing cards (innerHTML = '' makes it empty)
+            grid.innerHTML = '';
+            
+            // Loop through all cards in our array
+            for (let i = 0; i < cards.length; i++) {
+                // Create a new div element (a box on the page)
+                const card = document.createElement('div');
+                
+                // Set the CSS class to 'card' (this applies our styling)
+                card.className = 'card';
+                
+                // Give it a unique id like 'card-0', 'card-1', etc.
+                // We use + to combine strings ('card-' + 0 = 'card-0')
+                card.id = 'card-' + i;
+                
+                // Set the text inside to '?' (hidden card)
+                card.innerHTML = '?';
+                
+                // Set up what happens when you click this card
+                // 'this' refers to the card element that was clicked
+                card.onclick = function() {
+                    flipCard(this);
+                };
+                
+                // Add this card to the grid container
+                grid.appendChild(card);
+            }
+        }
+
+        // === FUNCTION: FLIP A CARD ===
+        // This function runs when a player clicks on a card
+        // cardElement = the card that was clicked
+        function flipCard(cardElement) {
+            // First, check if clicking is allowed
+            // === checks if two values are exactly equal
+            if (canClick === false) {
+                // return stops the function (don't flip the card)
+                return;
+            }
+            
+            // Get the id of the clicked card (like 'card-5')
+            const cardId = cardElement.id;
+            
+            // Extract the number from the id
+            // split('-') breaks 'card-5' into ['card', '5']
+            // [1] gets the second item (the number)
+            const cardNumber = cardId.split('-')[1];
+            
+            // Check if this card is already showing or already matched
+            // includes() checks if a string contains certain text
+            // || means OR (if either condition is true)
+            if (cardElement.className.includes('flipped') || cardElement.className.includes('matched')) {
+                // Card is already flipped, don't flip it again
+                return;
+            }
+            
+            // Increase the click counter by 1
+            clickCount = clickCount + 1;
+            
+            // Update the counter display on the screen
+            // innerHTML changes the text inside an element
+            document.getElementById('clickCounter').innerHTML = clickCount;
+            
+            // Show the emoji on the card
+            // cards[cardNumber] gets the emoji at this position in our array
+            cardElement.innerHTML = cards[cardNumber];
+            
+            // Change the card's appearance to 'flipped' (blue background)
+            cardElement.className = 'card flipped';
+            
+            // Add this card to the flippedCards array
+            // We store an object { } with multiple pieces of information
+            flippedCards.push({
+                element: cardElement,        // The actual HTML element
+                emoji: cards[cardNumber],     // Which emoji it shows
+                number: cardNumber            // Its position number
+            });
+            
+            // Check if we now have 2 cards flipped
+            // .length tells us how many items are in the array
+            if (flippedCards.length === 2) {
+                // We have 2 cards, time to check if they match!
+                checkMatch();
+            }
+        }
+
+        // === FUNCTION: CHECK IF CARDS MATCH ===
+        // This function checks if the 2 flipped cards are the same
+        function checkMatch() {
+            // Prevent clicking more cards while we check
+            canClick = false;
+            
+            // Get the first flipped card from the array
+            // [0] means the first item (arrays start counting at 0)
+            const card1 = flippedCards[0];
+            
+            // Get the second flipped card
+            // [1] means the second item
+            const card2 = flippedCards[1];
+            
+            // Check if both cards show the same emoji
+            if (card1.emoji === card2.emoji) {
+                // YES! They match!
+                // Change both cards to green (matched)
+                card1.element.className = 'card matched';
+                card2.element.className = 'card matched';
+                
+                // Clear the flippedCards array (make it empty)
+                flippedCards = [];
+                
+                // Allow clicking again
+                canClick = true;
+                
+                // Check if the player won the game
+                checkWin();
+            } else {
+                // NO! They don't match!
+                // Wait 1 second (1000 milliseconds) then flip them back
+                // setTimeout runs a function after a delay
+                setTimeout(function() {
+                    // Hide the emoji (show '?' again)
+                    card1.element.innerHTML = '?';
+                    card2.element.innerHTML = '?';
+                    
+                    // Change back to dark blue (unflipped state)
+                    card1.element.className = 'card';
+                    card2.element.className = 'card';
+                    
+                    // Clear the flippedCards array
+                    flippedCards = [];
+                    
+                    // Allow clicking again
+                    canClick = true;
+                }, 1000);  // 1000 milliseconds = 1 second
+            }
+        }
+
+        // === FUNCTION: CHECK IF PLAYER WON ===
+        // This function checks if all cards have been matched
+        function checkWin() {
+            // Get all elements with the class 'card'
+            // This returns a collection (like an array) of all cards
+            const allCards = document.getElementsByClassName('card');
+            
+            // Counter for how many cards are matched
+            let matchedCount = 0;
+            
+            // Loop through all cards
+            for (let i = 0; i < allCards.length; i++) {
+                // Check if this card has 'matched' in its className
+                if (allCards[i].className.includes('matched')) {
+                    // This card is matched, increase the counter
+                    matchedCount = matchedCount + 1;
+                }
+            }
+            
+            // Check if all cards are matched
+            if (matchedCount === allCards.length) {
+                // Player won! Wait half a second then show message
+                setTimeout(function() {
+                    // alert shows a popup message
+                    alert('You won! Total clicks: ' + clickCount);
+                }, 500);  // 500 milliseconds = 0.5 seconds
+            }
+        }
+
+        // === FUNCTION: RESET THE GAME ===
+        // This function starts a brand new game
+        function resetGame() {
+            // Reset click counter to 0
+            clickCount = 0;
+            
+            // Clear the flipped cards array
+            flippedCards = [];
+            
+            // Allow clicking
+            canClick = true;
+            
+            // Update the counter display to show 0
+            document.getElementById('clickCounter').innerHTML = '0';
+            
+            // Start a new game (shuffle and create cards)
+            startGame();
+        }
+
+        // === START THE GAME WHEN PAGE LOADS ===
+        // This line runs automatically when the page finishes loading
+        startGame();
+    </script>
+</body>
+</html>

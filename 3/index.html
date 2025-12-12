@@ -1,0 +1,34 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simple Memory Game</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header class="app-header">
+    <h1>Simple Memory Game</h1>
+    <div class="controls">
+      <button id="restartBtn" class="btn" aria-label="Restart game">Restart</button>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <span class="label">Moves</span>
+        <span id="moves">0</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="board" class="board" aria-label="Memory board"></section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Flip two cards to find matching pairs. Keyboard: Tab to focus, Enter/Space to flip.</p>
+  </footer>
+
+  <script src="code.js"></script>
+</body>
+</html>
